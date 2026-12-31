@@ -1,0 +1,67 @@
+name: Build Downloadable Desktop Game
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows
+            os: windows-latest
+            target: win
+          - label: macOS
+            os: macos-latest
+            target: mac
+          - label: Linux
+            os: ubuntu-latest
+            target: linux
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install game dependencies
+        run: npm install
+
+      - name: Build static web bundle
+        run: npm run build
+
+      - name: Copy web bundle to desktop app
+        shell: bash
+        run: |
+          rm -rf desktop/dist
+          cp -r dist desktop/dist
+
+      - name: Install desktop packager dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build downloadable installer
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run dist:${{ matrix.target }}
+
+      - name: Upload downloadable game artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Killing-the-King-${{ matrix.label }}
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.zip
+          if-no-files-found: error

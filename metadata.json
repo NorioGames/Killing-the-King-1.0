@@ -1,0 +1,6 @@
+{
+  "name": "Killing the King",
+  "description": "Strategic 3-6 player card game of survival, bluffing, and regicide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
